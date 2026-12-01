@@ -226,6 +226,36 @@ private class NSP_PrepSandboxTest {
     }
 
     @isTest
+    private static void testDoEinsteinSettings() {
+        // Metadata API callouts are skipped under test (consistent with the other doXxx methods)
+        Test.startTest();
+        Exception caught = null;
+        try {
+            NSP_PrepSandbox.doEinsteinSettings();
+        } catch ( Exception e ) {
+            caught = e;
+        }
+        Test.stopTest();
+
+        System.Assert.isNull( caught, 'doEinsteinSettings should not throw under test' );
+    }
+
+    @isTest
+    private static void testDoWorkSummaries() {
+        // Metadata API callouts are skipped under test (consistent with the other doXxx methods)
+        Test.startTest();
+        Exception caught = null;
+        try {
+            NSP_PrepSandbox.doWorkSummaries();
+        } catch ( Exception e ) {
+            caught = e;
+        }
+        Test.stopTest();
+
+        System.Assert.isNull( caught, 'doWorkSummaries should not throw under test' );
+    }
+
+    @isTest
     private static void testPageRef() {
         Test.startTest();
         PageReference pageRef = Page.SandboxManualSteps;

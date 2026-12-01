@@ -91,6 +91,8 @@ global without sharing class NSP_PrepSandbox implements SandboxPostCopy {
         try { doImageDocs(); } catch( Exception e ) { errors.add( e ); }
         try { doTrustedURLs(); } catch( Exception e ) { errors.add( e ); }
         try { doGlobalValueSets( true ); } catch( Exception e ) { errors.add( e ); }
+        try { doEinsteinSettings(); } catch( Exception e ) { errors.add( e ); }
+        try { doWorkSummaries(); } catch( Exception e ) { errors.add( e ); }
         // DMLs
         doCSettings( sandbox );
         doCSettings2( sandbox );
@@ -874,6 +876,42 @@ global without sharing class NSP_PrepSandbox implements SandboxPostCopy {
             }
         } catch ( Exception e ) {
             NSP_PrepSandbox.handleException( e , 'doE2CAddresses' );
+        }
+    }
+
+    // @description Turns on Einstein (Setup > Einstein Setup > Turn on Einstein) via the Metadata API.
+    //              Throws on failure so the caller can log it after all callouts/DML are complete.
+    public static void doEinsteinSettings() {
+        MetadataService.EinsteinGptSettings einsteinSettings = new MetadataService.EinsteinGptSettings();
+        einsteinSettings.fullName = 'EinsteinGpt';
+        einsteinSettings.enableEinsteinGptPlatform = true;
+
+        if ( !Test.isRunningTest() ) {
+            updateSettingOrThrow( einsteinSettings , 'doEinsteinSettings' );
+        }
+    }
+
+    // @description Turns on Einstein Work Summaries (Setup > Service Cloud Einstein > Einstein Work Summaries) via the Metadata API.
+    public static void doWorkSummaries() {
+        MetadataService.EinsteinAgentSettings agentSettings = new MetadataService.EinsteinAgentSettings();
+        agentSettings.fullName = 'EinsteinAgent';
+        agentSettings.summarizationRecs = true;
+
+        if ( !Test.isRunningTest() ) {
+            updateSettingOrThrow( agentSettings , 'doWorkSummaries' );
+        }
+    }
+
+    private static void updateSettingOrThrow( MetadataService.Metadata setting , String methodName ) {
+        MetadataService.SaveResult[] results = createService().updateMetadata( new List<MetadataService.Metadata>{ setting } );
+        if ( ( results != null ) && !results.isEmpty() && ( results[0].success != true ) ) {
+            List<String> messages = new List<String>();
+            if ( results[0].errors != null ) {
+                for ( MetadataService.Error err : results[0].errors ) {
+                    messages.add( err.message );
+                }
+            }
+            throw new CalloutException( methodName + ' failed: ' + String.join( messages , '; ' ) );
         }
     }
 

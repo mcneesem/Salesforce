@@ -4058,6 +4058,26 @@ public without sharing class MetadataService {
         private String[] type_att_info = new String[]{'xsi:type'};
         private String[] field_order_type_info = new String[]{'fullName', 'enableMiddleName','enableNameSuffix'};
     }
+    public class EinsteinGptSettings extends Metadata {
+        public String type = 'EinsteinGptSettings';
+        public String fullName;
+        private String[] fullName_type_info = new String[]{'fullName',SOAP_M_URI,null,'0','1','false'};
+        public Boolean enableEinsteinGptPlatform;
+        private String[] enableEinsteinGptPlatform_type_info = new String[]{'enableEinsteinGptPlatform',SOAP_M_URI,null,'0','1','false'};
+        private String[] apex_schema_type_info = new String[]{SOAP_M_URI,'true','false'};
+        private String[] type_att_info = new String[]{'xsi:type'};
+        private String[] field_order_type_info = new String[]{'fullName','enableEinsteinGptPlatform'};
+    }
+    public class EinsteinAgentSettings extends Metadata {
+        public String type = 'EinsteinAgentSettings';
+        public String fullName;
+        private String[] fullName_type_info = new String[]{'fullName',SOAP_M_URI,null,'0','1','false'};
+        public Boolean summarizationRecs;
+        private String[] summarizationRecs_type_info = new String[]{'summarizationRecs',SOAP_M_URI,null,'0','1','false'};
+        private String[] apex_schema_type_info = new String[]{SOAP_M_URI,'true','false'};
+        private String[] type_att_info = new String[]{'xsi:type'};
+        private String[] field_order_type_info = new String[]{'fullName','summarizationRecs'};
+    }
     public class EventType extends Metadata {
         public String type = 'EventType';
         public String fullName;
