@@ -90,7 +90,8 @@ global without sharing class NSP_PrepSandbox implements SandboxPostCopy {
         try { doEmailAlerts(); } catch( Exception e ) { errors.add( e ); }
         try { doImageDocs(); } catch( Exception e ) { errors.add( e ); }
         try { doTrustedURLs(); } catch( Exception e ) { errors.add( e ); }
-        try { doGlobalValueSets( true ); } catch( Exception e ) { errors.add( e ); }
+        Boolean preAbxActivated = true;
+        try { doGlobalValueSets( true ); } catch( Exception e ) { errors.add( e ); preAbxActivated = false; }
         try { doEinsteinSettings(); } catch( Exception e ) { errors.add( e ); }
         try { doWorkSummaries(); } catch( Exception e ) { errors.add( e ); }
         // DMLs
@@ -98,6 +99,10 @@ global without sharing class NSP_PrepSandbox implements SandboxPostCopy {
         doCSettings2( sandbox );
         doAvaTaxSettings();
         setPostRefreshRunFlag( 1 );
+        // runs after this transaction commits, so the activated Pre-ABX value is visible to it
+        if ( preAbxActivated ) {
+            try { doRecordTypePicklistValues(); } catch( Exception e ) { errors.add( e ); }
+        }
         // log any callout errors after all DML is complete
         for ( Exception e : errors ) {
             NSP_PrepSandbox.handleException( e , 'runManualSteps' );
@@ -1156,6 +1161,12 @@ global without sharing class NSP_PrepSandbox implements SandboxPostCopy {
 
         String patchBody = JSON.serialize( new Map<String, Object>{ 'FullName' => 'Account_Assignment_Method__gvs' , 'Metadata' => metadata } );
         patchToolingRecord( 'doGlobalValueSets PATCH failed' , toolingBase + 'sobjects/GlobalValueSet/' + gvsId , sessionId , patchBody , 2 );
+    }
+
+    // @description Enqueues the job chain that adds Pre-ABX to Account_Assignment_Method__c on every Account record type.
+    //              Makes no callouts itself; the session Id is passed along because async Apex cannot rely on UserInfo.getSessionId().
+    public static void doRecordTypePicklistValues() {
+        System.enqueueJob( new AccountRecordTypePicklistQueueable( NSP_PrepSandbox.apiEnabledSessionId() ) );
     }
 
     // @description Iterates customValue entries and sets isActive on the Pre-ABX entry.
